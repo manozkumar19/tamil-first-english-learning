@@ -1,0 +1,139 @@
+name: Build Windows Installer & Verify Release
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Build transparent PNG master and multi-res Windows ICO
+        run: python scripts/build_icons.py
+
+      - name: Build 580-topic curriculum and 5,000-word vocabulary packs
+        run: python scripts/build_packs.py
+
+      - name: Run release integrity and ₹0 manifest verification
+        run: python scripts/verify_release.py
+
+      - name: Run pytest suite (offscreen UI + database + curriculum + vocab + backup)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: pytest -v
+
+      - name: Build EnglishLearning.exe via PyInstaller
+        run: pyinstaller --noconfirm EnglishLearning.spec
+
+      - name: Ensure Inno Setup compiler is available
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Compile EnglishLearning-Setup.exe via Inno Setup
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          & $iscc "installer\EnglishLearning.iss"
+
+      - name: Verify packaged installer, headless EXE launch, Installed apps entry, and keep/purge uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installDir = "$env:RUNNER_TEMP\InstalledApp"
+          $dataDir = "$env:LOCALAPPDATA\TamilFirstEnglishLearning"
+          $smokeOut = "$env:RUNNER_TEMP\smoke.json"
+          $unrelatedBackup = "$dataDir\backups\manual_user_backup.zip"
+
+          # 1. Silent install
+          Start-Process -FilePath ".\dist\installer\EnglishLearning-Setup.exe" -ArgumentList "/VERYSILENT",("/DIR=""" + $installDir + """"),"/SUPPRESSMSGBOXES" -Wait
+          if (-not (Test-Path "$installDir\EnglishLearning.exe")) { throw "Missing installed EnglishLearning.exe" }
+
+          # 2. Check Windows Installed apps registry entry
+          $regPaths = @(
+            "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*",
+            "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*"
+          )
+          $reg = Get-ItemProperty $regPaths -ErrorAction SilentlyContinue |
+                 Where-Object { $_.DisplayName -eq "Tamil First English Learning" }
+          if (-not $reg) { throw "Missing Installed apps uninstall registration" }
+
+          # 3. Run packaged EXE headless offline verification
+          $p = Start-Process -FilePath "$installDir\EnglishLearning.exe" -ArgumentList "--headless-smoke","--smoke-output",("""$smokeOut""") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Headless smoke exited with $($p.ExitCode)" }
+          $smoke = Get-Content -Raw $smokeOut | ConvertFrom-Json
+          if ($smoke.status -ne "PASSED" -or $smoke.topics -ne 580 -or $smoke.vocabulary_bank -ne 5000) {
+            throw "Unexpected smoke output: $smokeOut"
+          }
+
+          # 4. Create unrelated backup file and test default uninstall (keeps progress + backup)
+          New-Item -ItemType Directory -Force -Path "$dataDir\backups" | Out-Null
+          "keep-me" | Set-Content $unrelatedBackup
+          $uninstaller = (Get-ChildItem "$installDir\unins*.exe" | Select-Object -First 1).FullName
+          if (-not $uninstaller) { throw "Missing Inno Setup uninstaller in $installDir" }
+          Start-Process -FilePath $uninstaller -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          if (-not (Test-Path "$dataDir\learning.db")) { throw "Default uninstall deleted learning.db!" }
+          if (-not (Test-Path $unrelatedBackup)) { throw "Default uninstall deleted user backup!" }
+
+          # 5. Reinstall & test explicitly confirmed purge uninstall
+          Start-Process -FilePath ".\dist\installer\EnglishLearning-Setup.exe" -ArgumentList "/VERYSILENT",("/DIR=""" + $installDir + """"),"/SUPPRESSMSGBOXES" -Wait
+          $uninstaller2 = (Get-ChildItem "$installDir\unins*.exe" | Select-Object -First 1).FullName
+          Start-Process -FilePath $uninstaller2 -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/PURGE_DATA=1","/PURGE_ASSETS=1" -Wait
+          if (Test-Path "$dataDir\learning.db") { throw "Purge uninstall failed to remove learning.db" }
+          if (-not (Test-Path $unrelatedBackup)) { throw "Purge uninstall deleted exported user backup!" }
+
+      - name: Generate Acceptance Report
+        shell: pwsh
+        run: |
+          $setupSizeMB = [math]::Round((Get-Item "dist\installer\EnglishLearning-Setup.exe").Length / 1MB, 2)
+          $report = @'
+          # Acceptance Report — Tamil First English Learning v1.0.0
+
+          - **Build Environment:** GitHub Actions `windows-latest`
+          - **Installer Artifact:** `dist/installer/EnglishLearning-Setup.exe` (__SETUP_SIZE_MB__ MB)
+
+          | Check | Status | Evidence / Notes |
+          | --- | --- | --- |
+          | ₹0 Manifest & Credential Scan | Passed | `python scripts/verify_release.py` |
+          | 580/580 Curriculum & Routing Check | Passed | `scripts/build_packs.py` & `verify_release.py` |
+          | 5,000-Word Vocabulary & Revision Rules | Passed | `pytest -v` (all unit & atomic DB tests) |
+          | Transparent PNG + Multi-Res ICO | Passed | `scripts/build_icons.py` (16, 32, 48, 256 px) |
+          | Packaged `EnglishLearning.exe` Offline Smoke | Passed | `--headless-smoke` (580 topics, 5,000 words) |
+          | Windows Installer & Uninstaller Keep/Purge | Passed | Installed apps reg key, keep DB, backup preserved |
+          | Real Microphone Tamil/Tanglish/English STT | Pending | Requires Dell 15 DC15255 physical mic + Whisper download |
+          | Bilingual Tamil/English Calm Voice Listening | Pending | Requires human Tamil listener & speaker check |
+          | Interactive 3D Avatar & Start Menu Visuals | Pending | Requires interactive Windows 11 desktop session |
+          | Dell 15 DC15255 Latency & Peak Memory | Pending | Benchmark startup, STT/LLM response & RAM on target laptop |
+          '@
+          $report.Replace('__SETUP_SIZE_MB__', "$setupSizeMB") | Set-Content -Encoding UTF8 ACCEPTANCE_REPORT.md
+
+      - name: Upload Windows Installer & Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tamil-First-English-Learning-Windows11
+          path: |
+            dist/installer/EnglishLearning-Setup.exe
+            dist/EnglishLearning/
+            ACCEPTANCE_REPORT.md
+            manifest.json
+            README.md

@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "app_name": "Tamil First English Learning",
+  "app_version": "1.0.0",
+  "zero_fee_policy": {
+    "mandatory_cost_inr": 0,
+    "allows_paid_apis": false,
+    "allows_cloud_api_keys": false,
+    "allows_trials_or_billing": false,
+    "verified_date": "2026-11-28"
+  },
+  "components": [
+    {
+      "id": "runtime-python-pyside6",
+      "category": "runtime",
+      "name": "Python 3.11+ & PySide6-Essentials",
+      "version": "6.7+",
+      "source": "https://pypi.org/project/PySide6-Essentials/",
+      "license": "PSF-2.0 / LGPL-3.0",
+      "attribution": "Python Software Foundation; The Qt Company (PySide6 LGPLv3)",
+      "obtain_method": "Bundled in EnglishLearning.exe via PyInstaller",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 95
+    },
+    {
+      "id": "runtime-audio-imaging",
+      "category": "runtime",
+      "name": "numpy, sounddevice (PortAudio), Pillow, SQLite3",
+      "version": "1.26+ / 0.4.7+ / 10.4+",
+      "source": "https://pypi.org/",
+      "license": "BSD-3-Clause / MIT / HPND / Public Domain",
+      "attribution": "NumPy, PortAudio/sounddevice, Pillow, SQLite contributors",
+      "obtain_method": "Bundled in EnglishLearning.exe via PyInstaller",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 30
+    },
+    {
+      "id": "curriculum-pack-core",
+      "category": "curriculum_pack",
+      "name": "Tamil First English Learning 580-Topic Curriculum Pack",
+      "version": "1.0.0",
+      "source": "Authored from project specification Appendix A & B",
+      "license": "Project Personal Use (Manoj Kumar K)",
+      "attribution": "Curriculum structure aligned to embedded project specification and reference links",
+      "obtain_method": "Bundled locally inside data/curriculum_pack.json",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 3
+    },
+    {
+      "id": "vocab-pack-core",
+      "category": "vocabulary_pack",
+      "name": "english-tamil-core-001 (5,000 Entries)",
+      "version": "2",
+      "source": "https://kaikki.org/dictionary/Tamil/",
+      "license": "CC BY-SA 4.0 & Authored",
+      "attribution": "English Wiktionary contributors via Kaikki.org (CC BY-SA 4.0) + authored entries",
+      "obtain_method": "Bundled locally inside data/vocabulary_pack.json",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 4
+    },
+    {
+      "id": "avatar-assets-original",
+      "category": "avatar",
+      "name": "Customisable 3D Tutor Avatar Mesh & Outfits",
+      "version": "1.0.0",
+      "source": "Original procedural 3D geometry & palette presets in app",
+      "license": "MIT",
+      "attribution": "Original project assets",
+      "obtain_method": "Bundled inside EnglishLearning.exe",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 1
+    },
+    {
+      "id": "fonts-windows-tamil",
+      "category": "font",
+      "name": "Windows 11 System Tamil & Latin Fonts (Nirmala UI, Latha, Segoe UI)",
+      "version": "Windows 11 built-in",
+      "source": "Microsoft Windows 11 OS",
+      "license": "Windows 11 OS built-in system fonts",
+      "attribution": "Microsoft Corporation",
+      "obtain_method": "System fonts preinstalled on Windows 11",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 0
+    },
+    {
+      "id": "stt-whisper-cpp-engine",
+      "category": "stt_engine",
+      "name": "whisper.cpp Windows CPU Binary (whisper-bin-x64.zip)",
+      "version": "latest-verified",
+      "source": "https://github.com/ggml-org/whisper.cpp/releases",
+      "license": "MIT",
+      "attribution": "ggml-org / Georgi Gerganov and whisper.cpp contributors",
+      "obtain_method": "Optional first-run anonymous HTTPS download from official GitHub Releases",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 12
+    },
+    {
+      "id": "stt-whisper-base-model",
+      "category": "stt_model",
+      "name": "Whisper Multilingual Base GGML (ggml-base.bin)",
+      "version": "1.0",
+      "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
+      "license": "MIT",
+      "attribution": "OpenAI Whisper / ggerganov converted GGML weights",
+      "obtain_method": "Optional first-run anonymous HTTPS download from Hugging Face",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 148
+    },
+    {
+      "id": "tts-piper-engine",
+      "category": "tts_engine",
+      "name": "Piper Windows Neural TTS Binary (piper_windows_amd64.zip)",
+      "version": "2023.11.14-2",
+      "source": "https://github.com/rhasspy/piper/releases",
+      "license": "MIT",
+      "attribution": "Rhasspy / Michael Hansen (Piper TTS)",
+      "obtain_method": "Optional first-run anonymous HTTPS download from official GitHub Releases (Windows SAPI5 fallback always built-in)",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 25
+    },
+    {
+      "id": "tts-voice-en-amy",
+      "category": "voice_pack",
+      "name": "English Calm Female Voice (en_US-amy-medium)",
+      "version": "1.0",
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx",
+      "license": "MIT",
+      "attribution": "Rhasspy Piper Voices (en_US-amy-medium)",
+      "obtain_method": "Optional first-run anonymous HTTPS download from Hugging Face",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 63
+    },
+    {
+      "id": "tts-voice-ta-rasa",
+      "category": "voice_pack",
+      "name": "Tamil Calm Female Voice (ta_IN-rasa_female-medium)",
+      "version": "1.0",
+      "source": "https://huggingface.co/tinisoft/piper-ta_IN-rasa_female-medium/resolve/main/ta_IN-rasa_female-medium.onnx",
+      "license": "Open / Research-Permitted AI4Bharat Rasa derivative (verify model card terms for redistribution; personal local use permitted)",
+      "attribution": "tinisoft / AI4Bharat Rasa expressive Tamil dataset",
+      "obtain_method": "Optional first-run anonymous HTTPS download from Hugging Face",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 64
+    },
+    {
+      "id": "llm-llama-cpp-engine",
+      "category": "llm_engine",
+      "name": "llama.cpp Windows CPU Binary (win-cpu-x64)",
+      "version": "latest-verified",
+      "source": "https://github.com/ggml-org/llama.cpp/releases",
+      "license": "MIT",
+      "attribution": "ggml-org / Georgi Gerganov and llama.cpp contributors",
+      "obtain_method": "Optional first-run anonymous HTTPS download from official GitHub Releases",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 22
+    },
+    {
+      "id": "llm-qwen25-1.5b-gguf",
+      "category": "llm_model",
+      "name": "Qwen2.5-1.5B-Instruct-GGUF (qwen2.5-1.5b-instruct-q4_k_m.gguf)",
+      "version": "2.5",
+      "source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "license": "Apache-2.0",
+      "attribution": "Alibaba Cloud Qwen Team (Apache-2.0)",
+      "obtain_method": "Optional first-run anonymous HTTPS download from Hugging Face",
+      "requires_credentials": false,
+      "installed_size_mb_estimate": 1020
+    }
+  ],
+  "free_cloud_services": [
+    {
+      "id": "hf-public-static-cdn",
+      "purpose": "Anonymous public HTTPS download of optional voice/model/content packs",
+      "official_terms_url": "https://huggingface.co/terms-of-service",
+      "pricing_source_url": "https://huggingface.co/pricing",
+      "verified_date": "2026-11-28",
+      "requires_api_key": false,
+      "allowed_hosts": [
+        "huggingface.co",
+        "cdn-lfs.huggingface.co",
+        "cdn-lfs-us-1.huggingface.co",
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "api.github.com"
+      ],
+      "rate_limit_notes": "Public anonymous downloads; interrupted downloads resume via HTTP Range and retry cleanly.",
+      "offline_alternative": "Built-in 580-lesson pack, 5,000-word bank, Windows SAPI5 TTS, and local curriculum tutor run 100% offline."
+    }
+  ]
+}

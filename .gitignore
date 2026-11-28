@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+*.spec.bak
+
+# Local runtime & downloaded models/packs (never commit multi-GB assets)
+data/
+models/
+packs_downloaded/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.gguf
+*.onnx
+*.bin
+
+# Installer outputs
+installer/Output/
+*.exe
+!assets/*.exe
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

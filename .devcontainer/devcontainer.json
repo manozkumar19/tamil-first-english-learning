@@ -1,0 +1,16 @@
+{
+  "name": "Tamil First English Learning (Codespace)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install --no-cache-dir -r requirements-dev.txt && python scripts/build_icons.py && python scripts/build_packs.py && python scripts/verify_release.py",
+  "remoteEnv": {
+    "QT_QPA_PLATFORM": "offscreen"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.pytest"
+      ]
+    }
+  }
+}

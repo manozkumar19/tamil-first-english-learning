@@ -1,0 +1,10 @@
+[project]
+name = "tamil-first-english-learning"
+version = "1.0.0"
+description = "Tamil-first voice-based AI English tutor for Windows 11"
+requires-python = ">=3.11"
+authors = [{ name = "Manoj Kumar K" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
