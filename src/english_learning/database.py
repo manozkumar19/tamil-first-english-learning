@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import sqlite3
 import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -56,12 +58,16 @@ class LearningDatabase:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
-        conn.execute("PRAGMA journal_mode = WAL;")
-        return conn
+        try:
+            conn.execute("PRAGMA foreign_keys = ON;")
+            conn.execute("PRAGMA journal_mode = WAL;")
+            yield conn
+        finally:
+            conn.close()
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -514,8 +520,8 @@ class LearningDatabase:
                 """,
                 (new_status, exercise_index, new_practice, json.dumps(merged_state), now, topic_id),
             )
-            if cur_status != "locked":
-                self.set_setting("current_topic_id", topic_id)
+        if cur_status != "locked":
+            self.set_setting("current_topic_id", topic_id)
 
     def record_assessment_attempt(
         self,
@@ -1002,7 +1008,9 @@ class LearningDatabase:
         if temp_db.exists():
             temp_db.unlink()
         try:
-            with sqlite3.connect(self.db_path) as src, sqlite3.connect(temp_db) as dst:
+            with contextlib.closing(sqlite3.connect(self.db_path)) as src, contextlib.closing(
+                sqlite3.connect(temp_db)
+            ) as dst:
                 src.backup(dst)
             db_bytes = temp_db.read_bytes()
             sha256 = hashlib.sha256(db_bytes).hexdigest()
@@ -1033,7 +1041,7 @@ class LearningDatabase:
         temp_db = self.db_path.parent / f".restore_tmp_{self.db_path.name}"
         try:
             temp_db.write_bytes(db_bytes)
-            with sqlite3.connect(temp_db) as check_conn:
+            with contextlib.closing(sqlite3.connect(temp_db)) as check_conn:
                 tables = {
                     r[0]
                     for r in check_conn.execute(
@@ -1043,7 +1051,9 @@ class LearningDatabase:
             required = {"topics_and_lessons", "lesson_progress", "vocabulary", "first_study_and_reviews"}
             if not required.issubset(tables):
                 raise ValueError(f"Backup database missing required tables: {required - tables}")
-            with sqlite3.connect(temp_db) as src, sqlite3.connect(self.db_path) as dst:
+            with contextlib.closing(sqlite3.connect(temp_db)) as src, contextlib.closing(
+                sqlite3.connect(self.db_path)
+            ) as dst:
                 src.backup(dst)
         finally:
             if temp_db.exists():
